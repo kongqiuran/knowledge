@@ -11,6 +11,7 @@ REPO = Path(__file__).resolve().parent.parent
 SITE = Path(__file__).resolve().parent
 OUT = REPO / "index.html"
 MARKED = (SITE / "marked.min.js").read_text(encoding="utf-8")
+MATHJAX = (SITE / "mathjax-tex-svg.js").read_text(encoding="utf-8")
 SKIP_DIRS = {".git", ".site", "node_modules"}
 
 
@@ -195,6 +196,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   .article hr { border: none; border-top: 1px solid var(--line); margin: 1.6em 0; }
   .article a { color: var(--accent); }
   .article img { max-width: 100%; }
+  .article mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  .article mjx-container { max-width: 100%; }
   .article .backlinks {
     margin-top: 42px; padding-top: 18px;
     border-top: 1px solid var(--line);
@@ -243,6 +246,14 @@ TEMPLATE = r"""<!DOCTYPE html>
   </main>
 </div>
 
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script>__MATHJAX__</script>
 <script>__MARKED__</script>
 <script>
 const TREE = __DATA__;
@@ -365,6 +376,9 @@ function openDoc(path) {
       '</ul></div>';
   }
   articleEl.innerHTML = html;
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([articleEl]).catch(e => console.warn(e));
+  }
   document.title = doc.name.replace(/\.(md|markdown|txt)$/i, '') + ' · 知识库';
   document.querySelectorAll('.doc-item').forEach(el => {
     el.classList.toggle('active', el.dataset.path === path);
@@ -392,6 +406,6 @@ route();
 </html>
 """
 
-html_out = TEMPLATE.replace("__MARKED__", MARKED).replace("__DATA__", data_json)
+html_out = TEMPLATE.replace("__MARKED__", MARKED).replace("__MATHJAX__", MATHJAX).replace("__DATA__", data_json)
 OUT.write_text(html_out, encoding="utf-8")
 print(f"已生成 {OUT}（{len(html_out) / 1024:.0f} KB）")
