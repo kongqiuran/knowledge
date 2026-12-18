@@ -54,7 +54,7 @@ def created_time(p: Path):
 def collect(folder: Path):
     items = []
     entries = [p for p in folder.iterdir()
-               if not p.name.startswith(".") and p.name != "index.html"]
+               if not p.name.startswith(".") and p.name not in ("index.html", "AGENTS.md", "README.md")]
     for p in entries:
         if p.is_dir():
             if p.name in SKIP_DIRS:
