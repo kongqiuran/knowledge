@@ -60,7 +60,7 @@ def collect(folder: Path):
             if p.name in SKIP_DIRS:
                 continue
             children = collect(p)
-            t = min((c["_t"] for c in children), default=created_time(p))
+            t = min((c["_t"] for c in children), default=0)
             items.append({"type": "folder", "name": p.name, "children": children, "_t": t})
         elif p.suffix.lower() in (".md", ".markdown", ".txt"):
             items.append({
@@ -70,8 +70,9 @@ def collect(folder: Path):
                 "content": p.read_text(encoding="utf-8-sig"),
                 "_t": created_time(p),
             })
-    # 文件夹在前，同组按创建时间先后，时间相同再按名字
-    items.sort(key=lambda x: (0 if x["type"] == "folder" else 1, x["_t"], x["name"].lower()))
+    # 文件夹按创建先后排；文档按创建时间倒序（最新在前），时间相同再按名字
+    items.sort(key=lambda x: (0, x["_t"], x["name"].lower()) if x["type"] == "folder"
+               else (1, -x["_t"], x["name"].lower()))
     return items
 
 
