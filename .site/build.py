@@ -6,6 +6,8 @@
 """
 from pathlib import Path
 import json
+import os
+import subprocess
 
 REPO = Path(__file__).resolve().parent.parent
 SITE = Path(__file__).resolve().parent
@@ -15,23 +17,61 @@ MATHJAX = (SITE / "mathjax-tex-svg.js").read_text(encoding="utf-8")
 SKIP_DIRS = {".git", ".site", "node_modules"}
 
 
+def git_add_times():
+    """每个路径第一次被提交（创建）的时间，按 git 历史取，跨电脑一致。"""
+    times = {}
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(REPO), "-c", "core.quotepath=false",
+             "log", "--reverse", "--diff-filter=A", "--name-only", "--format=@@%ct"],
+            text=True, encoding="utf-8", errors="replace")
+        cur = None
+        for line in out.splitlines():
+            line = line.strip()
+            if line.startswith("@@"):
+                cur = int(line[2:])
+            elif line and cur is not None:
+                if line not in times:
+                    times[line] = cur
+    except Exception:
+        pass
+    return times
+
+
+ADD_TIMES = git_add_times()
+
+
+def created_time(p: Path):
+    rel = p.relative_to(REPO).as_posix()
+    if rel in ADD_TIMES:
+        return ADD_TIMES[rel]
+    try:
+        return os.path.getmtime(p)
+    except OSError:
+        return 0
+
+
 def collect(folder: Path):
     items = []
     entries = [p for p in folder.iterdir()
                if not p.name.startswith(".") and p.name != "index.html"]
-    entries.sort(key=lambda p: (p.is_file(), p.name.lower()))
     for p in entries:
         if p.is_dir():
             if p.name in SKIP_DIRS:
                 continue
-            items.append({"type": "folder", "name": p.name, "children": collect(p)})
+            children = collect(p)
+            t = min((c["_t"] for c in children), default=created_time(p))
+            items.append({"type": "folder", "name": p.name, "children": children, "_t": t})
         elif p.suffix.lower() in (".md", ".markdown", ".txt"):
             items.append({
                 "type": "doc",
                 "name": p.name,
                 "path": p.relative_to(REPO).as_posix(),
                 "content": p.read_text(encoding="utf-8-sig"),
+                "_t": created_time(p),
             })
+    # 文件夹在前，同组按创建时间先后，时间相同再按名字
+    items.sort(key=lambda x: (0 if x["type"] == "folder" else 1, x["_t"], x["name"].lower()))
     return items
 
 
