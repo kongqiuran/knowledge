@@ -168,7 +168,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     text-align: left;
     cursor: pointer;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
   .doc-item:hover { background: var(--bg); }
   .doc-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -207,7 +208,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     border-radius: 14px;
     padding: 38px 48px 46px;
     box-shadow: 0 1px 2px rgba(0,0,0,.03);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
   .article h1, .article h2, .article h3, .article h4 {
     line-height: 1.4;
@@ -251,6 +253,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .article img { max-width: 100%; }
   .article > svg { max-width: 100%; height: auto; display: block; margin: 16px 0; }
   .article mjx-container svg { display: inline; margin: 0; max-width: none; }
+  .article mjx-container:not([display="true"]) { display: inline-block; overflow-wrap: normal; word-break: normal; white-space: nowrap; }
   .article mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   .article mjx-container { max-width: 100%; }
   .article .backlinks {
