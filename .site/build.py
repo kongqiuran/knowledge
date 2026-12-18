@@ -147,6 +147,19 @@ TEMPLATE = r"""<!DOCTYPE html>
     border: 1px solid var(--line); background: var(--panel);
     border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 14px;
   }
+  .menu-fab { display: none; }
+  @media (max-width: 800px) {
+    .menu-fab {
+      display: flex; align-items: center; justify-content: center;
+      position: fixed; right: 18px; bottom: 28px; z-index: 18;
+      width: 54px; height: 54px; border-radius: 50%;
+      border: none; background: var(--accent); color: #fff;
+      font-size: 22px; line-height: 1; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, .35);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .menu-fab:active { transform: scale(.95); }
+  }
   .article {
     max-width: 860px; margin: 0 auto;
     background: var(--panel);
@@ -245,6 +258,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <article class="article" id="article"></article>
   </main>
 </div>
+<button class="menu-fab" id="menuFab" type="button" aria-label="打开目录" title="目录">☰</button>
 
 <script>
 window.MathJax = {
@@ -301,6 +315,9 @@ const searchEl = document.getElementById('search');
 const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
 document.getElementById('menuBtn').addEventListener('click', () => {
+  sidebar.classList.add('open'); overlay.classList.add('show');
+});
+document.getElementById('menuFab').addEventListener('click', () => {
   sidebar.classList.add('open'); overlay.classList.add('show');
 });
 overlay.addEventListener('click', () => {
