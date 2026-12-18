@@ -1,60 +1,60 @@
-# 为什么 P 区能带高、N 区能带低 / Why the P-side Bands Lie Higher than the N-side
+# Why the P-side Bands Lie Higher than the N-side（为什么P区能带高、N区能带低）
 
-> 英文关键词：**energy band diagram**, **electron energy**, **conduction band edge E<sub>c</sub>**, **valence band edge E<sub>v</sub>**, **Fermi level E<sub>F</sub>**, **built-in potential V<sub>bi</sub>**, **space-charge region**, **built-in electric field**.
+## 1. What “higher” and “lower” mean
 
-## 一、先说清楚“高”和“低”指什么 / What “higher” and “lower” mean
+The vertical axis of an energy band diagram is **electron energy**, not electrostatic potential.
 
-能带图的纵轴是**电子能量 / electron energy**，不是静电势。
-
-- 图上能带越高，表示电子的能量越高；
-- “P 区能带高、N 区能带低”指的是：平衡时 P 区的 E<sub>c</sub> 和 E<sub>v</sub> 在图上位于 N 区之上；
-- 能带弯曲的总高度就是内建电势对应的能量：
+- Higher bands mean higher electron energy;
+- “The p-side bands are higher” means that, in equilibrium, \(E_c\) and \(E_v\) on the p-side lie above those on the n-side;
+- The total band bending equals the built-in potential energy:
 
 $$
-\Delta E = qV_{bi}
+\Delta E=qV_{bi}
 $$
 
-## 二、最直接的理解：一条费米能级必须拉平 / Flat Fermi level viewpoint
+**中文提示：** 能带图纵轴是电子能量，不是电势；“能带高”指的是电子能量高。
 
-热平衡时，整个 PN 结只有**一个费米能级 E<sub>F</sub>**，而且它必须是一条水平线。
+## 2. Direct viewpoint: the Fermi level must be flat
 
-但两边掺杂决定的费米能级位置不同：
+In thermal equilibrium, the whole junction has **one Fermi level \(E_F\)**, and it must be horizontal.
 
-- **P 型**：空穴多，费米能级靠近价带顶 E<sub>v</sub>；
-- **N 型**：电子多，费米能级靠近导带底 E<sub>c</sub>。
+Doping determines where \(E_F\) sits relative to the bands:
 
-现在要求同一个 E<sub>F</sub> 同时满足：
+- **p-type:** many holes, so \(E_F\) lies close to \(E_v\);
+- **n-type:** many electrons, so \(E_F\) lies close to \(E_c\).
 
-- 在 P 区靠近 E<sub>v</sub>；
-- 在 N 区靠近 E<sub>c</sub>。
+To keep the same \(E_F\) flat while satisfying both conditions:
 
-唯一的办法就是：**把 P 区的 E<sub>c</sub>、E<sub>v</sub> 整体抬高，N 区的能带放低**，这样中间结区发生向下弯曲。于是一眼看过去就是 P 区高、N 区低。
+- the p-side \(E_c\) and \(E_v\) must be shifted upward;
+- the n-side bands must be lower.
 
-## 三、根本原因：电荷转移和内建电场 / Charge transfer and built-in field
+Therefore, across the junction the bands bend downward from the p-side to the n-side: **p-side high, n-side low**.
 
-步骤可以这样想：
+**中文提示：** 一条费米能级要同时“在 P 区靠近价带、在 N 区靠近导带”，只能把 P 区能带整体抬高、N 区压低。
 
-1. N 区电子很多，P 区空穴很多，两边接触后，电子从 N 区向 P 区扩散，空穴从 P 区向 N 区扩散；
-2. 扩散走后留下不能移动的电离杂质：
-   - N 侧靠近结区留下带正电的施主离子；
-   - P 侧靠近结区留下带负电的受主离子；
-3. 所以耗尽层里形成空间电荷区：**N 侧带正电，P 侧带负电**；
-4. 这个电荷分布产生内建电场，方向从 N 区指向 P 区；
-5. 电场方向从高电势指向低电势，因此：
+## 3. Physical origin: charge transfer and built-in field
+
+1. Electrons are abundant in the n-region and holes in the p-region. After contact, electrons diffuse from n to p and holes diffuse from p to n;
+2. Diffusion leaves behind immobile ionized impurities:
+   - on the n-side near the junction: **positive donor ions**;
+   - on the p-side near the junction: **negative acceptor ions**;
+3. Thus a space-charge region forms: **n-side positive, p-side negative**;
+4. It produces a built-in electric field pointing from the n-region to the p-region;
+5. The electric field points from high potential to low potential, so
 
 $$
 \varphi_N>\varphi_P
 $$
 
-6. 电子的电势能是：
+6. The electron potential energy is
 
 $$
 U=-q\varphi
 $$
 
-N 区电势高，所以电子的电势能低；P 区电势低，所以电子的电势能高。
+Since the n-region has higher electrostatic potential, electrons there have **lower potential energy**; the p-region has lower potential, so electrons there have **higher potential energy**.
 
-能带边就是电子的能量，因此：
+The band edges follow electron energy:
 
 $$
 E_c(x)=E_{c0}-q\varphi(x)
@@ -64,49 +64,53 @@ $$
 E_v(x)=E_{v0}-q\varphi(x)
 $$
 
-所以 P 区的 E<sub>c</sub>、E<sub>v</sub> 比 N 区高，高度差为：
+Therefore the p-side \(E_c\) and \(E_v\) lie above those on the n-side by
 
 $$
 E_{c,P}-E_{c,N}=qV_{bi}
 $$
 
-## 四、一句话因果链 / One-line causal chain
+**中文提示：** 电子能带高 ≠ 电势高；对电子来说，能带高对应电势低。
 
-**电子从 N 扩散到 P → N 侧留下正电荷、P 侧留下负电荷 → 内建电场由 N 指向 P → N 区电势高、电子能量低 → P 区能带高、N 区能带低。**
+## 4. One-line causal chain
 
-英文表达：
+**Electrons diffuse from n to p → positive donors are left on the n-side and negative acceptors on the p-side → the built-in electric field points from n to p → the n-side has higher electrostatic potential but lower electron energy → the p-side bands are higher.**
 
-*Electrons diffuse from n to p, leaving positive donor ions on the n-side and negative acceptor ions on the p-side. The resulting built-in electric field points from n to p, making the electrostatic potential higher on the n-side. Since electron energy is −qφ, the bands on the p-side lie higher than on the n-side.*
+English sentence:
 
-## 五、空穴怎么看 / What about holes
+*Electrons diffuse from n to p, leaving positive donor ions on the n-side and negative acceptor ions on the p-side. The resulting built-in electric field points from n to p, making the electrostatic potential higher on the n-side. Since electron energy is \(-q\varphi\), the bands on the p-side lie higher than those on the n-side.*
 
-空穴的能量与电子相反，大致可以理解为：
+## 5. What about holes?
 
-- 电子能带图上 P 区 E<sub>v</sub> 高，对应**空穴能量低**；
-- 空穴倾向于待在能量更低的 P 区；
-- 内建电场把空穴往 P 区推，与扩散方向相反，最终达到平衡。
+Hole energy behaves oppositely to electron energy:
 
-关键词：**holes move to lower hole energy**, **hole diffusion is balanced by drift**.
+- on the electron band diagram, the p-side \(E_v\) is higher, which corresponds to **lower hole energy**;
+- holes tend to stay in the p-region, where their energy is lower;
+- the built-in field pushes holes back toward the p-region, opposite to hole diffusion, until balance is reached.
 
-## 六、容易记反的地方 / Common pitfalls
+Keywords: **holes move to lower hole energy**, **hole diffusion is balanced by drift**.
 
-- **能带高 ≠ 电势高**：对电子来说正好相反，能带高表示电势低；
-- **P 区在耗尽层里带负电**，不是带正电；带正电的是 N 侧耗尽层；
-- **能带弯曲方向**：从 P 到 N 能带向下弯；
-- **内建电场方向**：从 N 指向 P；
-- **费米能级**：平衡时 EF 平直，不是弯的；弯的是 E<sub>c</sub>、E<sub>v</sub>；
-- **正偏时**：外加电压削弱内建电场，能带弯曲减小到 q(V<sub>bi</sub> − V)，但不会改变“P 高 N 低”的平衡结构本身。
+## 6. Common pitfalls
 
-## 七、英文答题句式 / Exam sentences
+- **High bands ≠ high electrostatic potential**; for electrons, high bands mean low potential;
+- The **p-side of the depletion region carries negative charge**; the n-side carries positive charge;
+- **Band bending direction:** downward from p to n;
+- **Built-in field direction:** from n to p;
+- **Fermi level:** flat in equilibrium; it is \(E_c\) and \(E_v\) that bend;
+- Under forward bias, the applied voltage weakens the built-in field and reduces the bending to \(q(V_{bi}-V)\).
+
+**中文提示：** 耗尽层 P 侧是负的受主离子，N 侧是正的施主离子，不要记反。
+
+## 7. Exam sentences
 
 - The vertical axis of an energy band diagram represents electron energy, not electrostatic potential.
 - In thermal equilibrium, the Fermi level is constant throughout the junction and lies close to the valence band on the p-side and close to the conduction band on the n-side.
 - Because electrons diffuse from the n-region to the p-region, positive donor ions are left on the n-side and negative acceptor ions on the p-side.
 - The built-in electric field points from the n-region to the p-region, so the electrostatic potential is higher on the n-side.
-- Since the electron potential energy is −qφ, the conduction and valence band edges on the p-side are higher than those on the n-side by qV<sub>bi</sub>.
+- Since the electron potential energy is \(-q\varphi\), the conduction and valence band edges on the p-side are higher than those on the n-side by \(qV_{bi}\).
 - The energy bands bend downward from the p-side to the n-side.
 
-## 相关笔记 / Related notes
+## Related notes
 
 - [[能带图：平衡与非平衡]]
 - [[非平衡状态下的能带]]
