@@ -195,6 +195,12 @@ TEMPLATE = r"""<!DOCTYPE html>
   .article hr { border: none; border-top: 1px solid var(--line); margin: 1.6em 0; }
   .article a { color: var(--accent); }
   .article img { max-width: 100%; }
+  .article .backlinks {
+    margin-top: 42px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .article .backlinks h2 { font-size: 1.15em; border: none; margin: 0 0 .4em; }
+  .article .backlinks ul { margin: 0; }
   .welcome { text-align: center; padding: 60px 10px; color: var(--muted); }
   .welcome h2 { color: var(--ink); margin: 0 0 8px; font-size: 22px; }
   .welcome p { margin: 0; font-size: 14px; }
@@ -247,6 +253,35 @@ const byPath = {};
     else indexTree(n.children);
   });
 })(TREE);
+
+// 标题 -> 路径，用于解析 [[双链]]
+const titleToPath = {};
+Object.values(byPath).forEach(d => {
+  const t = d.name.replace(/\.(md|markdown|txt)$/i, '');
+  if (!titleToPath[t]) titleToPath[t] = d.path;
+});
+function resolveLink(target) {
+  target = target.trim();
+  if (byPath[target]) return target;
+  return titleToPath[target] || null;
+}
+function docLink(path) {
+  return '#/' + path.split('/').map(encodeURIComponent).join('/');
+}
+// 反向链接：谁引用了这篇
+const backlinks = {};
+Object.values(byPath).forEach(d => {
+  const seen = new Set();
+  const re = /\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]/g;
+  let m;
+  while ((m = re.exec(d.content)) !== null) {
+    const target = resolveLink(m[1]);
+    if (target && target !== d.path && !seen.has(target)) {
+      seen.add(target);
+      (backlinks[target] = backlinks[target] || []).push(d.path);
+    }
+  }
+});
 
 const treeEl = document.getElementById('tree');
 const articleEl = document.getElementById('article');
@@ -314,7 +349,22 @@ function openDoc(path) {
   const doc = byPath[path];
   if (!doc) { showWelcome(); return; }
   crumbEl.textContent = path;
-  articleEl.innerHTML = marked.parse(doc.content);
+  const md = doc.content.replace(/\[\[([^\]]+)\]\]/g, (all, inner) => {
+    const parts = inner.split('|');
+    const targetRaw = parts[0].split('#')[0].trim();
+    const label = (parts[1] || parts[0]).trim();
+    const target = resolveLink(targetRaw);
+    return target ? '[' + label + '](' + docLink(target) + ')' : label;
+  });
+  let html = marked.parse(md);
+  const refs = backlinks[path] || [];
+  if (refs.length) {
+    html += '<div class="backlinks"><h2>反向链接</h2><ul>' +
+      refs.map(p => '<li><a href="' + docLink(p) + '">' +
+        p.split('/').pop().replace(/\.(md|markdown|txt)$/i, '') + '</a></li>').join('') +
+      '</ul></div>';
+  }
+  articleEl.innerHTML = html;
   document.title = doc.name.replace(/\.(md|markdown|txt)$/i, '') + ' · 知识库';
   document.querySelectorAll('.doc-item').forEach(el => {
     el.classList.toggle('active', el.dataset.path === path);
