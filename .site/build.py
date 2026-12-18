@@ -251,6 +251,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .article hr { border: none; border-top: 1px solid var(--line); margin: 1.6em 0; }
   .article a { color: var(--accent); }
   .article img { max-width: 100%; }
+  .article sub { font-size: .72em; line-height: 0; }
   .article > svg { max-width: 100%; height: auto; display: block; margin: 16px 0; }
   .article mjx-container svg { display: inline; margin: 0; max-width: none; }
   .article mjx-container:not([display="true"]) { display: inline-block; overflow-wrap: normal; word-break: normal; white-space: nowrap; }
