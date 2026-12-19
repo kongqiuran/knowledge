@@ -112,6 +112,7 @@ Keywords: **holes move to lower hole energy**, **hole diffusion is balanced by d
 
 ## Related notes
 
+- [[内建电势Vbi]] —— What Vbi is and where it comes from
 - [[能带图：平衡与非平衡]]
 - [[非平衡状态下的能带]]
 - [[PN结的形成]]
