@@ -262,6 +262,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     color: #374151;
   }
   .article table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: .95em; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
   .article th, .article td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
   .article th { background: var(--bg); font-weight: 600; }
   .article hr { border: none; border-top: 1px solid var(--line); margin: 1.6em 0; }
@@ -272,6 +273,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .article mjx-container svg { display: inline; margin: 0; max-width: none; }
   .article mjx-container:not([display="true"]) { display: inline-block; overflow-wrap: normal; word-break: normal; white-space: nowrap; }
   .article mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  .article mjx-container[display="true"] > svg { max-width: 100%; height: auto; }
   .article mjx-container { max-width: 100%; }
   .article .backlinks {
     margin-top: 42px; padding-top: 18px;
@@ -479,6 +481,12 @@ function openDoc(path) {
       '</ul></div>';
   }
   articleEl.innerHTML = html;
+  articleEl.querySelectorAll('table').forEach(t => {
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    t.parentNode.insertBefore(wrap, t);
+    wrap.appendChild(t);
+  });
   restoreMath(articleEl, stashed.maths);
   if (window.MathJax && window.MathJax.typesetPromise) {
     window.MathJax.typesetPromise([articleEl]).catch(e => console.warn(e));
