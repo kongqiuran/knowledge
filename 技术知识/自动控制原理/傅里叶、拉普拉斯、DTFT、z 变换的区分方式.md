@@ -1,5 +1,5 @@
-# Two Axes, Four Transforms
-### 两根轴 × 四个格子：傅里叶 · 拉普拉斯 · DTFT · z 变换（卡片）
+# Fourier · Laplace · DTFT · z: How to Tell Them Apart
+### 傅里叶变换 · 拉普拉斯变换 · DTFT · z 变换 的区分方式（卡片）
 
 **One-liner / 一句话**：Every transform is one cell of a **2 × 2 grid** — the horizontal axis is *continuous vs discrete time*, the vertical axis is *damping knob locked at 1 vs adjustable*. Fix the cell and the variable (\(j\omega\), \(s\), \(e^{j\Omega}\), \(z\)) follows automatically.
 
