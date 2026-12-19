@@ -17,38 +17,54 @@ MATHJAX = (SITE / "mathjax-tex-svg.js").read_text(encoding="utf-8")
 SKIP_DIRS = {".git", ".site", "node_modules"}
 
 
-def git_add_times():
-    """每个路径第一次被提交（创建）的时间，按 git 历史取，跨电脑一致。"""
-    times = {}
+def git_meta():
+    """每个路径最后一次被提交的时间；以及工作区里未提交改动的路径。"""
+    last_commit = {}
     try:
         out = subprocess.check_output(
             ["git", "-C", str(REPO), "-c", "core.quotepath=false",
-             "log", "--reverse", "--diff-filter=A", "--name-only", "--format=@@%ct"],
+             "log", "--name-only", "--format=@@%ct"],
             text=True, encoding="utf-8", errors="replace")
         cur = None
         for line in out.splitlines():
             line = line.strip()
             if line.startswith("@@"):
                 cur = int(line[2:])
-            elif line and cur is not None:
-                if line not in times:
-                    times[line] = cur
+            elif line and cur is not None and line not in last_commit:
+                # git log 从新到旧，第一次遇到某个路径就是它最近一次提交
+                last_commit[line] = cur
     except Exception:
         pass
-    return times
-
-
-ADD_TIMES = git_add_times()
-
-
-def created_time(p: Path):
-    rel = p.relative_to(REPO).as_posix()
-    if rel in ADD_TIMES:
-        return ADD_TIMES[rel]
+    dirty = set()
     try:
-        return os.path.getmtime(p)
-    except OSError:
-        return 0
+        st = subprocess.check_output(
+            ["git", "-C", str(REPO), "-c", "core.quotepath=false",
+             "status", "--porcelain"],
+            text=True, encoding="utf-8", errors="replace")
+        for line in st.splitlines():
+            if len(line) > 3:
+                p = line[3:].strip().strip('"')
+                if " -> " in p:
+                    p = p.split(" -> ")[-1]
+                dirty.add(p)
+    except Exception:
+        pass
+    return last_commit, dirty
+
+
+LAST_COMMIT, DIRTY = git_meta()
+
+
+def modified_time(p: Path):
+    """最近修改时间：已提交的取最后一次 git 提交时间，工作区有未提交改动则取文件 mtime。"""
+    rel = p.relative_to(REPO).as_posix()
+    t = LAST_COMMIT.get(rel, 0)
+    if rel in DIRTY or rel not in LAST_COMMIT:
+        try:
+            t = max(t, os.path.getmtime(p))
+        except OSError:
+            pass
+    return t
 
 
 def collect(folder: Path):
@@ -60,7 +76,7 @@ def collect(folder: Path):
             if p.name in SKIP_DIRS:
                 continue
             children = collect(p)
-            t = min((c["_t"] for c in children), default=0)
+            t = max((c["_t"] for c in children), default=0)
             items.append({"type": "folder", "name": p.name, "children": children, "_t": t})
         elif p.suffix.lower() in (".md", ".markdown", ".txt"):
             items.append({
@@ -68,11 +84,10 @@ def collect(folder: Path):
                 "name": p.name,
                 "path": p.relative_to(REPO).as_posix(),
                 "content": p.read_text(encoding="utf-8-sig"),
-                "_t": created_time(p),
+                "_t": modified_time(p),
             })
-    # 文件夹按创建先后排；文档按创建时间倒序（最新在前），时间相同再按名字
-    items.sort(key=lambda x: (0, x["_t"], x["name"].lower()) if x["type"] == "folder"
-               else (1, -x["_t"], x["name"].lower()))
+    # 文档按最近修改时间倒序（刚改过的排最前）；文件夹按内部最新修改时间倒序
+    items.sort(key=lambda x: (-x["_t"], 0 if x["type"] == "folder" else 1, x["name"].lower()))
     return items
 
 
