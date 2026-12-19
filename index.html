@@ -345,18 +345,42 @@ function showWelcome() {
   document.title = '知识库';
 }
 
+// 把公式从 Markdown 里摘出来换成占位符：marked 会把 \( \[ \{ _ | 当 Markdown 语法处理，导致公式乱码
+function stashMath(md) {
+  const maths = [];
+  let out = md.replace(/(```[\s\S]*?```|`[^`\n]+`)|(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\s)[^$\n]+?(?<!\s)\$)/g,
+    (m, code, math) => {
+      if (code) return code;
+      maths.push(math);
+      return 'ZQMATHPLACEHOLDER' + (maths.length - 1) + 'ZQ';
+    });
+  return { md: out, maths };
+}
+
+function restoreMath(el, maths) {
+  if (!maths.length) return;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => {
+    if (n.nodeValue.indexOf('ZQMATHPLACEHOLDER') === -1) return;
+    n.nodeValue = n.nodeValue.replace(/ZQMATHPLACEHOLDER(\d+)ZQ/g, (m, i) => maths[+i] || m);
+  });
+}
+
 function openDoc(path) {
   const doc = byPath[path];
   if (!doc) { showWelcome(); return; }
   crumbEl.textContent = path;
-  const md = doc.content.replace(/\[\[([^\]]+)\]\]/g, (all, inner) => {
+  const withLinks = doc.content.replace(/\[\[([^\]]+)\]\]/g, (all, inner) => {
     const parts = inner.split('|');
     const targetRaw = parts[0].split('#')[0].trim();
     const label = (parts[1] || parts[0]).trim();
     const target = resolveLink(targetRaw);
     return target ? '[' + label + '](' + docLink(target) + ')' : label;
   });
-  let html = marked.parse(md);
+  const stashed = stashMath(withLinks);
+  let html = marked.parse(stashed.md);
   const refs = backlinks[path] || [];
   if (refs.length) {
     html += '<div class="backlinks"><h2>反向链接</h2><ul>' +
@@ -365,6 +389,7 @@ function openDoc(path) {
       '</ul></div>';
   }
   articleEl.innerHTML = html;
+  restoreMath(articleEl, stashed.maths);
   if (window.MathJax && window.MathJax.typesetPromise) {
     window.MathJax.typesetPromise([articleEl]).catch(e => console.warn(e));
   }
