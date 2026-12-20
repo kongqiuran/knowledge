@@ -43,7 +43,57 @@ With feedback path \(H(s)\), what returns is \(B(s)=H(s)C(s)\):
 E=R-HC,\qquad C=G\,E \quad\Rightarrow\quad E=\frac{R}{1+G(s)H(s)}
 \]
 
-## 5. Why this matters: steady-state error
+## 5. Final Value Theorem: how to read \(e(\infty)\) from \(E(s)\)
+
+\(e(t)\) and \(E(s)=\mathcal L\{e(t)\}\) are different objects: \(E(s)\) packs the whole curve, so you cannot plug \(s=0\) into \(E(s)\)（终值不为 0 时 \(E(0)\) 根本发散）。
+
+**Final Value Theorem (终值定理)**：
+
+\[
+\lim_{t\to\infty}e(t)=\lim_{s\to0}sE(s)
+\]
+
+Valid when all poles of \(sE(s)\) lie in the left half-plane — for our problem: **closed-loop stable**.
+
+**Why multiply by \(s\)**: if the limit exists,
+
+\[
+e(t)=e_{ss}+(\text{decaying tail})\quad\Rightarrow\quad E(s)=\frac{e_{ss}}{s}+(\text{LHP poles})
+\]
+
+\[
+sE(s)=e_{ss}+s\cdot(\text{decaying terms})\ \xrightarrow{s\to0}\ e_{ss}
+\]
+
+**Numeric check**：\(e(t)=2+3e^{-t}\)（终值显然是 2）
+
+\[
+E(s)=\frac{2}{s}+\frac{3}{s+1},\qquad sE(s)=2+\frac{3s}{s+1}\ \xrightarrow{s\to0}\ 2\quad✓
+\]
+
+| \(t\) | 0 | 1 | 2 | 3 | \(\infty\) |
+| --- | --- | --- | --- | --- | --- |
+| \(e(t)=2+3e^{-t}\) | 5 | 3.10 | 2.41 | 2.15 | 2 |
+
+中文：乘 \(s\) 是把分母上代表「常数终值」的那个 \(s\) 约掉，剩下会随 \(s\to0\) 消失的衰减项。
+
+**Use it**：with \(E(s)=\dfrac{R(s)}{1+G(s)}\),
+
+\[
+e_{ss}=\lim_{s\to0}\frac{sR(s)}{1+G(s)}
+\]
+
+Example \(G=\dfrac{5}{s(1+s/2)}\), unit ramp \(R=1/s^2\):
+
+$$
+e_{ss}=\lim_{s\to0}\frac{s\cdot\frac{1}{s^2}}{1+\frac{5}{s(1+s/2)}}=\lim_{s\to0}\frac{1}{s+\frac{5}{1+s/2}}=\frac{1}{5}=0.2
+$$
+
+中文：\(s\to0\) 时分母只剩 5 ⇒ \(1/5\)，这就是 \(e_{ss}=1/K_v\) 的来历。
+
+---
+
+## 6. Why this matters: steady-state error
 
 \[
 e_{ss}=\lim_{s\to0}sE(s)=\lim_{s\to0}\frac{sR(s)}{1+G(s)}
@@ -56,7 +106,7 @@ e_{ss}=\lim_{s\to0}sE(s)=\lim_{s\to0}\frac{sR(s)}{1+G(s)}
 
 （前提：闭环稳定，终值定理可用。）
 
-## 6. Answer sentence
+## 7. Answer sentence
 
 > Since \(E=R-C\) and \(C=GE\), substituting gives \(E=R-GE\), hence \(E(1+G)=R\) and the error transfer function is \(E(s)/R(s)=1/[1+G(s)]\). For general feedback \(H(s)\), the same steps give \(E(s)/R(s)=1/[1+G(s)H(s)]\).
 
