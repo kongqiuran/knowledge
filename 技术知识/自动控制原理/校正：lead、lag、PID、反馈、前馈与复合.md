@@ -1,9 +1,9 @@
-# Compensator Design: Lead, Lag and Lag-Lead
-### 校正：串联超前、滞后与滞后-超前（卡片）
+# Compensator Design: Lead, Lag, PID, Feedback, Feedforward and Compound
+### 校正：lead、lag、PID、反馈、前馈与复合（卡片）
 
-**One-liner / 一句话**：When the original loop is not good enough (PM too small, \(e_{ss}\) too big, or too slow), insert a compensator \(G_c(s)\) in the forward path and reshape the open-loop Bode plot: **lead adds phase (noise ↔ speed), lag cuts mid/high-frequency gain (speed ↔ accuracy), lag-lead does both**.
+**One-liner / 一句话**：When the original loop is not good enough (PM too small, \(e_{ss}\) too big, or too slow), reshape it with a compensator: **series lead/lag/lag-lead in \(G_c(s)\)**, **PID on the error**, **minor-loop feedback around one block**, **feedforward for reference/disturbance**, or **compound = feedback + feedforward**.
 
-中文：校正 = 在 \(G(s)\) 前面串一个 \(G_c(s)\)，把开环 Bode 图改成想要的样子。课件（Chapter 5.3）用 \(G_c(s)\) 表示校正环节，\(C(s)\) 仍然留给输出，不要混。
+中文：校正 = 改开环频率特性。串联（lead / lag / lag-lead / PID）、局部反馈、前馈、复合（反馈+前馈）是同一件事的几种不同接线方式。课件（Chapter 5.3）用 \(G_c(s)\) 表示校正环节，\(C(s)\) 仍然留给输出，不要混。
 
 ---
 
@@ -224,13 +224,111 @@ G_c(s)=G_{c1}(s)G_{c2}(s)
 
 ---
 
-## 7. Feedback compensation (minor loop)
+## 7. PID compensation — the three knobs in the loop
+
+The controller in series with the plant, the one actually used in industry:
+
+\[
+G_c(s)=K_P+\frac{K_I}{s}+K_D s
+=\frac{K_D s^2+K_P s+K_I}{s},
+\qquad
+u(t)=K_Pe+K_I\int e\,dt+K_D\frac{de}{dt}
+\]
+
+### 7.1 What each term does (time domain + frequency domain)
+
+| Term | Bode shape | Phase | Type | \(e_{ss}\) | Transient / stability | Noise |
+| --- | --- | --- | --- | --- | --- | --- |
+| **P** \(K_P\) | flat gain, lifts the whole curve by \(20\lg K_P\) | \(0^\circ\) | unchanged | shrinks a finite error, never makes it 0 | raises \(\omega_c\), too large → less PM, oscillates | — |
+| **I** \(K_I/s\) | corner at \(1/T_i\), below it \(-20\) dB/dec | \(-90^\circ\) at low \(\omega\) | **+1** | wipes out one order of error (step → 0) | adds lag, **reduces PM**, slower | filters noise |
+| **D** \(K_Ds\) | corner at \(1/T_d\), above it \(+20\) dB/dec | \(+90^\circ\) at high \(\omega\) | unchanged | no effect | adds a zero, **adds damping**, raises PM | **amplifies high-frequency noise** |
+
+中文：P 管增益和速度，I 管型别和稳态误差（代价是压低 PM），D 管阻尼和超调（代价是噪声，而且理想的纯微分做不出来）。
+
+### 7.2 PID = lag + lead in disguise
+
+With integral time \(T_i=K_P/K_I\) and derivative time \(T_d=K_D/K_P\):
+
+\[
+\text{PI: }G_c=K_P\left(1+\frac{1}{T_i s}\right)=\frac{K_P(T_i s+1)}{T_i s}
+\qquad
+\text{PD: }G_c=K_P(1+T_d s)
+\]
+
+\[
+\text{PID (ideal)}=\text{PI}\times\text{PD}\ \text{型：}\quad
+G_c(s)=K_P\left(1+\frac{1}{T_i s}+T_d s\right)
+\]
+
+| PID piece | Closest courseware compensator | Why |
+| --- | --- | --- |
+| I (integral) | lag / type +1 | low-frequency gain up, \(e_{ss}\) down |
+| D (derivative) | **lead** | zero adds positive phase and damping |
+| PI | lag-type | raises type, boosts low-frequency gain |
+| PD | lead-type | adds phase lead / zero, raises PM |
+| PID | **lag-lead**（combined） | low-freq integral + mid/high-freq zero |
+
+中文：课件 5.3 说滞后-超前网络“合成后就是 PID 型校正”——I 对应低频积分（滞后型），D 对应零点（超前型）。工业实现用带滤波的实用 PID，避免纯微分放大噪声：
+
+\[
+G_c(s)=K_P\left(1+\frac{1}{T_i s}+\frac{T_d s}{1+T_d s/N}\right),\qquad N=5\sim20
+\]
+
+### 7.3 Worked example (courseware Ch. 3, unstable plant)
+
+\[
+G(s)=\frac{1}{s^2-1},\qquad H=1
+\]
+
+**P only**：\(\dfrac{Y}{R}=\dfrac{K_P}{s^2-1+K_P}\)，分母缺 \(s\) 项 ⇒ Routh 一票否决 ⇒ **no \(K_P\) stabilizes it**.
+
+**PD control**：\(G_c=K_P+K_Ds\)：
+
+\[
+\frac{Y}{R}=\frac{K_P+K_Ds}{s^2+K_Ds+(K_P-1)}
+\]
+
+Stable iff \(\boxed{K_D>0,\ K_P>1}\).
+
+**PID control**：\(G_c=K_P+K_Ds+K_I/s\)：
+
+\[
+\frac{Y}{R}=\frac{K_Ds^2+K_Ps+K_I}{s^3+K_Ds^2+(K_P-1)s+K_I}
+\]
+
+Routh on \(s^3+K_Ds^2+(K_P-1)s+K_I=0\)：
+
+\[
+K_D>0,\quad K_P>1,\quad K_I>0,\quad \boxed{K_D(K_P-1)>K_I}
+\]
+
+With I in the loop: step reference tracking \(T(0)=\dfrac{K_I}{K_I}=1\); constant disturbance rejection \(\dfrac{Y}{N}\Big|_{s\to0}=0\) (the \(s\) in numerator).
+
+中文：P 只改常数项，救不了缺 \(s\) 项的系统；D 补上 \(s\) 项让它稳；I 再补一个极点，把阶跃误差和被控对象处的常值扰动全部清零，代价是稳定性条件多一条 \(K_D(K_P-1)>K_I\)。
+
+### 7.4 Courseware summary comments
+
+- **P**：simplest to implement, but not always sufficient for stabilization.
+- **D**：improves stability and time response (more control over pole locations); arbitrary pole placement only valid for 2nd-order systems — in general only the **dominant poles** can be placed; cannot be implemented directly (needs approximation) and amplifies noise.
+- **I**：essential for **perfect steady-state tracking of a constant reference** and **complete rejection of a constant disturbance**.
+
+---
+
+## 8. Feedback compensation (minor loop)
+
+<svg style="width:100%;max-width:860px;height:auto;display:block;margin:12px auto;" viewBox="0 0 860 210" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cp2-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#222"/></marker></defs><line x1="20" y1="95" x2="72" y2="95" stroke="#222" stroke-width="1.8" marker-end="url(#cp2-arrow)"/><circle cx="90" cy="95" r="16" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="76" y="88" font-size="16" font-family="sans-serif">+</text><text x="82" y="122" font-size="18" font-family="sans-serif">−</text><line x1="106" y1="95" x2="238" y2="95" stroke="#222" stroke-width="1.8" marker-end="url(#cp2-arrow)"/><rect x="240" y="68" width="160" height="54" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="320" y="101" font-size="20" text-anchor="middle" font-family="sans-serif">G2(s)</text><text x="320" y="143" font-size="13" text-anchor="middle" font-family="sans-serif">enclosed block</text><line x1="400" y1="95" x2="648" y2="95" stroke="#222" stroke-width="1.8" marker-end="url(#cp2-arrow)"/><circle cx="620" cy="95" r="4" fill="#222"/><text x="662" y="90" font-size="15" font-family="sans-serif">Y</text><text x="662" y="112" font-size="12" font-family="sans-serif">to outer loop</text><line x1="620" y1="95" x2="620" y2="175" stroke="#222" stroke-width="1.8"/><line x1="620" y1="175" x2="470" y2="175" stroke="#222" stroke-width="1.8"/><rect x="310" y="150" width="160" height="50" fill="#eef4ff" stroke="#222" stroke-width="1.8"/><text x="390" y="181" font-size="18" text-anchor="middle" font-family="sans-serif">Gc(s) = Kh·s</text><line x1="310" y1="175" x2="90" y2="175" stroke="#222" stroke-width="1.8"/><line x1="90" y1="175" x2="90" y2="113" stroke="#222" stroke-width="1.8" marker-end="url(#cp2-arrow)"/></svg>
 
 Close an inner loop with \(G_c(s)\) around a local element \(G_2(s)\):
 
 \[
 G_{2c}(s)=\frac{G_2(s)}{1+G_2(s)G_c(s)}
 \]
+
+**Design steps（局部反馈整定）**
+
+1. Write the inner-loop open-loop \(G_2(s)G_c(s)\) and its characteristic equation \(1+G_2G_c=0\).
+2. Match it with a standard second-order form \(s^2+2\zeta\omega_ns+\omega_n^2\) (or Routh) to solve the feedback coefficient \(K_h\) for the required \(\zeta\); check \(\omega_n\) is acceptable.
+3. Replace the block by \(G_{2c}(s)=\dfrac{G_2}{1+G_2G_c}\), then analyse the outer loop (Routh / root locus / Bode) as usual.
 
 | \(G_2(s)\) | Inner feedback \(G_c(s)\) | \(G_{2c}(s)\) | Effect |
 | --- | --- | --- | --- |
@@ -239,32 +337,114 @@ G_{2c}(s)=\frac{G_2(s)}{1+G_2(s)G_c(s)}
 | \(K/(Ts+1)\) | \(K_h s\) (derivative) | \(\dfrac{K/(1+KK_h)}{(T+KK_h)s+1}\) | time constant **increases** (weaker inertia) |
 | \(\dfrac{K}{T^2s^2+2\xi Ts+1}\) (oscillating) | \(K_h s\) (tacho) | \(\dfrac{K}{T^2s^2+2(\xi+\frac{KK_h}{2T})Ts+1}\) | **damping \(\xi\) increases**, overshoot drops |
 
+**Worked example — velocity feedback adds damping**
+
+\[
+G_2(s)=\frac{4}{s(s+2)},\qquad G_c(s)=K_h s\ \text{(speed feedback)}
+\]
+
+\[
+G_{2c}(s)=\frac{G_2}{1+G_2K_hs}=\frac{4}{s(s+2+4K_h)}
+\]
+
+With unit outer feedback:
+
+\[
+T(s)=\frac{4}{s^2+(2+4K_h)s+4}
+\Rightarrow \omega_n=2,\quad \zeta=\frac{2+4K_h}{4}=0.5+K_h
+\]
+
+Without speed feedback \(\zeta=0.5\) (25% overshoot); take \(K_h=0.5\Rightarrow\zeta=1.0\) (critically damped) and \(\omega_n=2\) stays unchanged. 中文：测速反馈只加大阻尼项、不改自然频率。
+
+**Two more facts**
+
 - Ideal derivative is hard to build; tachometer / speed feedback \(K_hs/(T_is+1)\) with small \(T_i\) works almost the same.
 - Replacing an element: when \(|G_2(j\omega)G_c(j\omega)|\gg1\),
   \[
   G_{2c}(j\omega)\approx\frac{1}{G_c(j\omega)}
   \]
   the block behaves as \(1/G_c\), almost independent of \(G_2\) ⇒ low sensitivity to plant parameter changes.
-- Example 5-19: minor-loop damping \(\zeta=0.8\), outer-loop \(\zeta=0.6\) — choose \(K_f\) from the minor-loop characteristic equation.
+- Example 5-19（课件）：minor-loop damping \(\zeta=0.8\), outer-loop \(\zeta=0.6\) — solve \(K_f\) from the minor-loop characteristic equation, then check outer loop.
 
-中文：局部反馈不靠加减增益，而是**改对象本身**：测速反馈把振荡环节的阻尼 \(\xi\) 抬上去（这就是“加阻尼、压超调”的最直接办法）。
+中文：局部反馈不靠串东西，而是**把对象自己改掉**：比例反馈包围积分器 → 变惯性；测速反馈包围振荡环节 → 阻尼变大、超调变小；包围惯性环节 → 时间常数变小（惯性减弱）。
 
-## 8. Compound compensation (feedback + feedforward)
+---
 
-| Type | Condition | Result |
+## 9. Feedforward compensation
+
+**Idea**：measure the reference or the disturbance and send a correction signal directly to the plant through a **parallel path** that bypasses the feedback loop. It acts immediately (before the error shows up) and **does not change the closed-loop poles**.
+
+### 9.1 Input feedforward (顺馈 / reference feedforward)
+
+With \(G_1(s)\) the controller, \(G_2(s)\) the plant and feedforward \(F_r(s)\) from the reference:
+
+\[
+Y(s)=\frac{F_r(s)G_2(s)+G_1(s)G_2(s)}{1+G_1(s)G_2(s)}\,R(s)
+\]
+
+Set \(F_r(s)=\dfrac{1}{G_2(s)}\)（\(H=1\)）⇒ numerator \(=1+G_1G_2\) ⇒ \(Y(s)=R(s)\), both transient and steady-state error are zero. General \(H(s)\): \(F_r(s)=H^{-1}(s)G_2^{-1}(s)\).
+
+### 9.2 Disturbance feedforward (扰动前馈)
+
+Disturbance \(N(s)\) enters at the plant input; add a feedforward channel through \(F_n(s)\) with the opposite sign:
+
+\[
+Y(s)=\frac{G_2(s)\,[1-F_n(s)G_1(s)]}{1+G_1(s)G_2(s)}\,N(s)
+\Rightarrow F_n(s)=\frac{1}{G_1(s)}\quad\Rightarrow\quad Y(s)\equiv0
+\]
+
+中文：前馈做的事只有一件——让“扰动/给定 → 输出”那个传递函数的**分子等于 0**（误差全补偿条件）。
+
+**Mini example**：\(G_1=10,\ G_2=\dfrac{1}{s+1}\), unit-step disturbance \(N=1/s\).
+
+- No feedforward: \(\dfrac{Y}{N}=\dfrac{1}{s+11}\Rightarrow y(\infty)=\dfrac{1}{11}\approx0.091\).
+- Feedforward \(F_n=\dfrac{1}{G_1}=0.1\): \(1-F_nG_1=0\Rightarrow y(\infty)=0\).
+
+**Advantages**（课件原文三条）：
+
+1. Adding feedforward control does not affect the poles of the closed-loop transfer function.
+2. It can reduce the burden of feedback control, so the feedback gain can be made smaller — easier to keep the system stable.
+3. The compensation is generated through the feedforward channel **before** the disturbance reaches the output, so it is more timely than pure feedback.
+
+**Limitations**：
+
+1. Perfect compensation requires exact pole-zero cancellation; since \(G_1,G_2\) are proper (denominator order > numerator order), \(1/G_1\) or \(1/G_2\) is improper and cannot be realized exactly — only approximated.
+2. Variations in \(G_1,G_2,F_r,F_n\) degrade the compensation; it relies on an accurate model.
+
+中文：前馈开环、快、不改极点，但依赖模型且理想装置不可实现；所以实际总是“前馈 + 反馈”一起用。
+
+---
+
+## 10. Compound compensation (feedback + feedforward)
+
+**Compound control = ordinary feedback loop (for stability and accuracy under modelling errors) + feedforward channel (for zero-error tracking or disturbance rejection).** Two standard configurations from the courseware:
+
+| Configuration | Feedforward condition | Effect |
 | --- | --- | --- |
-| Input feedforward (顺馈) | \(F_r(s)=\dfrac{1}{G_2(s)}\) | output reproduces the reference exactly: transient and steady-state error both zero |
-| Disturbance feedforward (扰动前馈) | \(F_n(s)=\dfrac{1}{G_1(s)}\) | output completely unaffected by disturbance \(N(s)\) |
+| Input feedforward + feedback | \(F_r(s)=\dfrac{1}{G_2(s)}\)（\(H=1\)） | \(Y(s)=R(s)\): transient and steady-state error both zero |
+| Disturbance feedforward + feedback | \(F_n(s)=\dfrac{1}{G_1(s)}\) | \(Y(s)\) completely independent of \(N(s)\): zero error after disturbance |
+| (Ch. 3 general form) | \(F(s)=-\dfrac{1}{G_1(s)}\) in \(1+FG_1=0\) | disturbance rejection |
+| (Ch. 3 general form) | \(F(s)=\dfrac{1}{H(s)G_2(s)}\) | \(\Phi_r=1/H\), tracking error \(E=0\) |
 
-With feedforward, \(Y(s)=\dfrac{F_rG_2+G_1G_2}{1+G_1G_2}R(s)\) (input case) and \(Y(s)=\dfrac{1-F_nG_1G_2}{1+G_1G_2}N(s)\) (disturbance case); set the numerator to zero to get invariance.
+**Exam method（复合校正大题三步）**
 
-**Advantages**：feedforward does not change closed-loop poles; it takes load off feedback (feedback gain can be smaller); it acts before the disturbance reaches the output (more timely).
+1. Write the closed-loop transfer function from the given diagram with the unknown feedforward \(G_r(s)\) (or \(F_n(s)\)).
+2. Set the numerator of the error / disturbance-to-output transfer function to zero ⇒ **error fully compensated condition**.
+3. Combine with the dynamic requirement (overdamped / Routh / root locus / damping ratio / PM) to solve the remaining gain \(K\).
 
-**Limitations**：requires exact pole-zero cancellation which is not physically realizable (proper TF), and depends on the plant model — parameter variation destroys the ideal compensation.
+**Example 5-18（课件）**：\(G'(s)=\dfrac{10K}{s(0.1s+1)(0.5s+1)}=\dfrac{K^*}{s(s+10)(s+2)}\), \(K^*=200K\), require the closed loop **overdamped** and **\(e_{ss}=0\) for a ramp input** by choosing \(K\) and input feedforward \(G_r(s)\).
 
-中文：复合校正 = “前馈开环抵消 + 反馈保稳”，考大题时按“误差全补偿条件”列式子：令扰动/给定到误差的传递函数分子为 0，解出 \(G_r(s)\) 或 \(F_n(s)\)。
+- Overdamped（根轨迹与实轴分离点）：\(\dfrac{dG'}{ds}=0\Rightarrow 3s^2+24s+20=0\Rightarrow s=-0.95\)（between 0 and −2）; open-loop gain there: \(K=\dfrac{1}{200}\lvert s(s+10)(s+2)\rvert_{s=-0.95}\approx0.045\).
+- Ramp zero error：error transfer function \(E(s)=\dfrac{s(0.1s+1)(0.5s+1)-10KG_r(s)}{s(0.1s+1)(0.5s+1)+10K}R(s)\), with \(R(s)=1/s^2\):
+  \[
+  e_{ss}(\infty)=\lim_{s\to0}sE(s)
+  =\lim_{s\to0}\frac{s(0.1s+1)(0.5s+1)-10KG_r(s)}{10K\,s}=0
+  \]
+  ⇒ \(G_r(s)=\tau s\) and \(10K\tau=1\Rightarrow \tau=\dfrac{1}{10K}\approx2.22\).
 
-## 9. Answer sentences
+中文：复合校正题目里，动态要求（过阻尼/分离点）用来定 \(K\)，稳态要求（斜坡误差为 0）用来定前馈 \(G_r(s)=\tau s\)，两条线各算各的，最后合起来。
+
+## 11. Answer sentences
 
 - "A lead compensator \(G_c(s)=\frac{1+\alpha Ts}{1+Ts}\) (\(\alpha>1\)) contributes its maximum phase lead \(\varphi_m=\arcsin\frac{\alpha-1}{\alpha+1}\) at \(\omega_m=\frac{1}{T\sqrt\alpha}\), where its magnitude is \(10\lg\alpha\) dB."
 - "To raise the phase margin from \(\gamma_0\) to \(\gamma\), set \(\varphi_m=\gamma-\gamma_0+\varepsilon\) with a safety margin \(\varepsilon\), then place \(\omega_m\) at the frequency where the uncompensated magnitude is \(-10\lg\alpha\) dB so that it becomes the new gain crossover."
@@ -272,8 +452,12 @@ With feedforward, \(Y(s)=\dfrac{F_rG_2+G_1G_2}{1+G_1G_2}R(s)\) (input case) and 
 - "Negative speed feedback around an oscillating element increases the damping ratio, while proportional feedback around an integrator turns it into a first-order inertia."
 - "With feedforward \(F_r(s)=1/G_2(s)\) the output reproduces the input with zero error; with disturbance feedforward \(F_n(s)=1/G_1(s)\) the disturbance is completely rejected."
 - "A lead compensator increases the phase margin and bandwidth at the cost of high-frequency noise amplification; a lag compensator improves steady-state accuracy or phase margin at the cost of reduced bandwidth."
+- "Adding an integral term raises the system type by one and eliminates the steady-state error to a step input, but it adds \(-90^\circ\) of phase and reduces the phase margin; the derivative term adds a zero, increases damping and the phase margin, but amplifies high-frequency noise and must be implemented with a filter."
+- "For \(G=\frac{1}{s^2-1}\), proportional control alone cannot stabilize the system because the characteristic polynomial has no \(s\) term; PD control stabilizes it when \(K_D>0\) and \(K_P>1\), and PID control requires \(K_D>0,\ K_P>1,\ K_I>0,\ K_D(K_P-1)>K_I\)."
+- "Speed feedback \(K_h s\) around \(G_2(s)=\frac{4}{s(s+2)}\) gives \(T(s)=\frac{4}{s^2+(2+4K_h)s+4}\), so the damping ratio becomes \(\zeta=0.5+K_h\) while \(\omega_n=2\) is unchanged."
+- "With input feedforward \(F_r(s)=\frac{1}{G_2(s)}\) and \(H=1\), the numerator of \(Y/R\) becomes \(1+G_1G_2\), so \(Y(s)=R(s)\) and the error is identically zero; with disturbance feedforward \(F_n(s)=\frac{1}{G_1(s)}\), the numerator of \(Y/N\) becomes zero, so the output is completely unaffected by the disturbance."
 
-## 10. Pitfalls
+## 12. Pitfalls
 
 1. **\(\alpha\) 的方向**：课件 \(\alpha>1\) 在分子（\(\frac{1+\alpha Ts}{1+Ts}\)），\(\alpha=\frac{1+\sin\varphi_m}{1-\sin\varphi_m}\)；写成 \(\alpha'<1\) 在分母时 \(\alpha'=1/\alpha\)。答题先写清自己用的形式。
 2. **补相角要加安全余量 \(\varepsilon\)**：超前取 \(5^\circ\sim16^\circ\)；滞后取 \(15^\circ\sim20^\circ\)（留给滞后网络自己的滞后）。不加余量做完 PM 会差几度。
@@ -285,19 +469,34 @@ With feedforward, \(Y(s)=\dfrac{F_rG_2+G_1G_2}{1+G_1G_2}R(s)\) (input case) and 
 8. **滞后网络零点别放在 \(\omega_{c2}\) 附近**：\(\frac{1}{T}=\frac{1}{10}\sim\frac{1}{4}\omega_{c2}\)，否则它自己的滞后把余量吃掉。
 9. **零极点对消只能对消左半平面极点**：对消 RHP 极点会导致内部不稳定。
 10. **前馈不改变闭环极点**，但要求被控对象模型精确，不能完全实现。
+11. **PID ≠ 三个独立旋钮**：P 只改常数项、不补缺项；D 才补 \(s\) 项；I 补极点。三者同时在场时别漏掉 Routh 的附加条件（如 \(K_D(K_P-1)>K_I\)）。
+12. **纯微分不可实现**：\(K_Ds\) 阶数上分子高于分母，实际用 \(T_ds/(1+T_ds/N)\) 近似，\(N=5\sim20\)。
+13. **局部反馈要先检查内环稳定**：内环的 \(1+G_2G_c=0\) 本身不稳时，外层怎么调都没用；测速反馈是加阻尼项，不是提高 \(\omega_n\)。
+14. **前馈条件的方向**：输入前馈用 \(1/G_2\)（或 \(H^{-1}G_2^{-1}\)），扰动前馈用 \(1/G_1\)（或 \(1+FG_1=0\) 的负号），两者别对调。
+15. **复合校正的答案要分两段**：动态指标定增益（过阻尼/分离点/Routh/PM），稳态误差为 0 定前馈参数（如 \(G_r=\tau s\)，\(10K\tau=1\)）。
 
-## 11. Self-check
+## 13. Self-check
 
-\(G_o(s)=\dfrac{K}{s(s+1)}\), require \(K=12\), \(\gamma\ge45^\circ\). Use lead compensation and find \(G_c(s)\).
+**Q1（lead）**：\(G_o(s)=\dfrac{K}{s(s+1)}\), require \(K=12\), \(\gamma\ge45^\circ\). Use lead compensation and find \(G_c(s)\).
 
 Hint: \(\omega_{c1}=3.46\), \(\gamma_0=16.1^\circ\), take \(\varphi_m=45^\circ-16.1^\circ+11^\circ\approx40^\circ\Rightarrow\alpha=4.60\); \(\omega_m\approx5.07\); \(\omega_1=2.36\), \(\omega_2=10.87\); \(G_c(s)\approx\dfrac{1+s/2.36}{1+s/10.87}\). Verify PM ≈ 51°.
+
+**Q2（PID）**：\(G(s)=\dfrac{1}{s^2-1}\). Write the PID characteristic equation and the Routh stability conditions, then tell which term makes the step error zero.
+
+Answer: \(s^3+K_Ds^2+(K_P-1)s+K_I=0\); \(K_D>0,\ K_P>1,\ K_I>0,\ K_D(K_P-1)>K_I\); the integral term (I) makes \(T(0)=1\) and rejects constant disturbance.
+
+**Q3（feedback / feedforward）**：\(G_2(s)=\dfrac{9}{s(s+3)}\), inner speed feedback \(K_hs\), outer unity feedback. Find \(K_h\) for \(\zeta=1\).
+
+Answer: \(T(s)=\dfrac{9}{s^2+(3+9K_h)s+9}\), so \(\omega_n=3\) and \(\zeta=\dfrac{3+9K_h}{6}=1\Rightarrow K_h=\dfrac{1}{3}\).
 
 ## Related
 
 - [[自动控制原理整体框架]] —— 整门课的主线：建模 → 三视角分析 → 校正综合
 - [[频域判稳：三步与五个例子]] —— 校正前先会算 PM、GM 和临界增益
-- [[PID 增益与静态误差系数：旋钮和成绩]] —— P/I/D 三个旋钮与 \(K_p,K_v,K_a\) 的关系
-- [[误差传递函数：从方框图读出 E=R(1+G)]] —— 方框图上 R、E、C 与 \(G_c\) 的位置
+- [[波特图：五种积木、四种形状、十个例子]] —— 校正的绘图基础与三频段分析
+- [[PID 增益与静态误差系数：旋钮和成绩]] —— PID 三个增益对型别与 \(e_{ss}\) 的影响（稳态视角）
 - [[控制器与系统：方框图上谁是谁]] —— \(C(s)\) 是输出、\(G_c(s)\) 是校正环节，别混
+- [[误差传递函数：从方框图读出 E=R(1+G)]] —— 方框图上 R、E、C 与 \(G_c\) 的位置
 - [[时域准确度：三种跟住能力与三个误差系数]] —— 校正第一步的 \(K\) 从 e_ss 要求来
+- [[时域快速性：快慢看极点实部]] —— 零点、极点怎么影响动态
 - [[时域、频域与根轨迹三种方法]] —— 同一系统的三种视角与互验
