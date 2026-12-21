@@ -208,7 +208,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   @media (max-width: 800px) {
     .menu-fab {
       display: flex; align-items: center; justify-content: center;
-      position: fixed; right: 18px; bottom: 28px; z-index: 18;
+      position: fixed; right: 18px; bottom: 104px; z-index: 18;
       width: 54px; height: 54px; border-radius: 50%;
       border: none; background: var(--accent); color: #fff;
       font-size: 22px; line-height: 1; cursor: pointer;
