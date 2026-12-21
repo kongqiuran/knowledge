@@ -84,7 +84,7 @@ a_0\prod(s+a_i)\prod\left[(s+\alpha_j)^2+\beta_j^2\right],\quad a_i>0,\ \alpha_j
 | 全正 / 全负（首项已化正时即全正） | **0** | **稳定** |
 | 变号 1 次 | 1 | 不稳（1 个右半平面根） |
 | 变号 2 次 | 2 | 不稳（通常是一对共轭根） |
-| 出现 **0** | — | 有对称根，见第 6 节 |
+| 出现 **0** | — | 先分类，见第 6 节（单零用 \(\varepsilon\)，整行全零用辅助方程） |
 
 中文：**变号 0 次就是稳；变几次号就有几个根在右边。**
 
@@ -117,28 +117,85 @@ a_0\prod(s+a_i)\prod\left[(s+\alpha_j)^2+\beta_j^2\right],\quad a_i>0,\ \alpha_j
 
 ## 6. When the first column contains 0
 
-**情形 A｜只有首元为 0（整行不全为 0）→ 用 \(\varepsilon\)**
+**第一步：先分类，看这一行有几个 0。** 两种情形处理完全不同：
 
-拿一个很小的正数 \(\varepsilon\) 顶替那个 0，照常往下推，最后令 \(\varepsilon\to0^+\) 看符号。
+| 这一行长什么样 | 属于 | 怎么办 |
+| --- | --- | --- |
+| 首元是 0，但这一行后面还有非 0 的数 | **情形 A（single zero）** | 用很小的正数 \(\varepsilon\) 顶替这个 0，继续排表 |
+| 这一行**所有格子都是 0** | **情形 B（all-zero row）** | 用**上一行**构造辅助方程 \(A(s)\)，求导后替换这一行 |
 
-例：\(s^3+s^2-s-1=0\)（根 \(-1,-1,+1\)），\(s^1\) 行首元 \(=0\)，用 \((\varepsilon,0)\) 得 \(s^0\) 行 \(=-1\)，第一列 \(1,1,\varepsilon,-1\) ⇒ 变号 1 次 ⇒ 1 个右半平面根 ⇒ 不稳定。
+> **最容易错的一点**：整行全零必须走情形 B，**不能**拿 \(\varepsilon\) 去顶第一个 0——\(\varepsilon\) 只给"单零"用。
+> 另外，**三阶方程不会出现情形 A**：它的 \(s^1\) 行只有一格，首元为 0 就一定是整行全零 → 直接情形 B。
 
-**情形 B｜整行为 0 → 用辅助方程**
+**情形 A｜首元为 0，但整行不全为 0 → 用 \(\varepsilon\)**
 
-用**全零行的上一行**系数构造 \(A(s)\)：
+1. 把那个 0 换成很小的正数 \(\varepsilon\)，同一行后面的数照抄
+2. 照常往下排，算出来的元素会带着 \(\varepsilon\)，先不化简
+3. 最后令 \(\varepsilon\to0^+\)，只看每一项的**符号**（例如 \(2-\frac{3}{\varepsilon}\) 是负数）
+4. 数第一列变号次数：0 次稳定，\(k\) 次就是 \(k\) 个右半平面根
 
-- \(A(s)=0\) 的根就是那对**关于原点对称**的根
-- 对 \(A(s)\) 求导，用 \(\dfrac{dA}{ds}\) 的系数**替换掉全零行**，继续排表
+例：\(s^4+s^3+s^2+s+1=0\)
 
-例：\(s^3+3s^2+2s+6=0\)，\(s^1\) 行首元 \(=\dfrac{3\times2-1\times6}{3}=0\)，用 \(s^2\) 行构造 \(A(s)=3s^2+6\Rightarrow s=\pm j\sqrt2\) ⇒ **一对纯虚根 ⇒ 临界稳定**（振荡频率 \(\sqrt2\)）。
+| | 第 1 列 | 第 2 列 | 第 3 列 |
+| --- | --- | --- | --- |
+| \(s^4\) | \(1\) | \(1\) | \(1\) |
+| \(s^3\) | \(1\) | \(1\) | \(0\) |
+| \(s^2\) | \(\dfrac{1\times1-1\times1}{1}=0\to\varepsilon\) | \(\dfrac{1\times1-1\times0}{1}=1\) | |
+| \(s^1\) | \(\dfrac{\varepsilon\times1-1\times1}{\varepsilon}=1-\dfrac{1}{\varepsilon}\) | \(\dfrac{\varepsilon\times0-1\times0}{\varepsilon}=0\) | |
+| \(s^0\) | \(1\) | | |
 
-**首元为 0 ≠ 一定临界**。它只说明"出现对称根"：
+\(s^2\) 行首元是 0，但同一行第 2 格是 \(1\)——**这一行不全为 0**，所以是情形 A：把首元换成 \(\varepsilon\)，继续排。
 
-| 对称根 | 结论 |
+当 \(\varepsilon\to0^+\) 时，\(1-\dfrac{1}{\varepsilon}\) 是绝对值很大的**负数**。第一列：
+
+\[
+1,\quad 1,\quad \varepsilon,\quad 1-\frac{1}{\varepsilon},\quad 1
+\qquad\Rightarrow\qquad +,\ +,\ +,\ -,\ +
+\]
+
+变号 2 次 ⇒ 2 个右半平面根 ⇒ **不稳定**（真实根 \(e^{\pm j72^\circ},e^{\pm j144^\circ}\)，前一对实部为正）。
+
+中文：**情形 A 的这个 0 只是"除不下去了"，跟临界稳定没有关系**；结论只看补 \(\varepsilon\) 后第一列的变号次数。
+
+**情形 B｜整行全为 0 → 用辅助方程**
+
+1. 拿**全零行的上一行**的系数，写成只含偶次幂的辅助多项式 \(A(s)\)：这一行在第 \(s^k\) 行，就按 \(s^k,s^{k-2},s^{k-4},\dots\) 的系数写
+2. \(A(s)=0\) 的根就是那组**关于原点对称**的根，可以直接解出来
+3. 对 \(A(s)\) 求导，把 \(\dfrac{dA}{ds}\) 的**系数**（按原行的幂次占位）替换进全零行，继续往下排表
+4. 数变号次数定性，再结合 \(A(s)\) 的根下结论
+
+例：\(s^3+3s^2+2s+6=0\)
+
+| | 第 1 列 | 第 2 列 |
+| --- | --- | --- |
+| \(s^3\) | \(1\) | \(2\) |
+| \(s^2\) | \(3\) | \(6\) |
+| \(s^1\) | \(\dfrac{3\times2-1\times6}{3}=0\) | \(0\) ← **整行全零** |
+| 用 \(A'(s)\) 替换 | \(A(s)=3s^2+6,\ A'(s)=6s\ \Rightarrow\ 6\) | \(0\) |
+| \(s^0\) | \(\dfrac{6\times6-3\times0}{6}=6\) | |
+
+- \(A(s)=3s^2+6=0\Rightarrow s=\pm j\sqrt2\)：一对纯虚根 ⇒ **临界稳定**，振荡角频率 \(\sqrt2\ \mathrm{rad/s}\)
+- 第一列 \(1,\ 3,\ 6,\ 6\) 全正、变号 0 次：没有右半平面根，和上面结论一致
+
+**求导后为什么填 6 而不是 \(6s\)**：\(A'(s)=6s=6s^1+0s^0\)，替换的是 \(s^1\) 行，表格里只填系数 \(6,0\)。
+
+**首元为 0 ≠ 一定临界。** 两种情形分开记：
+
+| 情形 | 这个 0 说明什么 | 结论看什么 |
+| --- | --- | --- |
+| A：单零，整行不全为 0 | 只是这一格除不下去了，**不说明有对称根** | 补 \(\varepsilon\) 后第一列的变号次数 |
+| B：整行全零 | 出现**关于原点对称**的根（就是 \(A(s)\) 的根） | \(A(s)\) 的根落在虚轴还是右半平面 |
+
+情形 B 中，对称根的位置与结论：
+
+| \(A(s)=0\) 的根 | 结论 |
 | --- | --- |
-| \(\pm j\omega\) | 临界稳定（工程上算不稳） |
-| \(\pm a\)（一左一右） | 不稳定 |
+| \(\pm j\omega\)（纯虚根） | 临界稳定（工程上算不稳） |
+| \(\pm a\)（一左一右，含右半平面根） | 不稳定 |
+| \(\sigma\pm j\omega\) 和 \(-\sigma\pm j\omega\)（\(\sigma\neq0\)） | 不稳定（2 个在右半平面） |
 | 原点重根 | 不稳定 |
+
+中文：**首列出现 0 只是"表格卡住"的信号，不是结论。** 先看是单零（情形 A）还是整行全零（情形 B），再按对应规则算到底。
 
 ## 7. Why this rule works (short version)
 
@@ -163,7 +220,7 @@ H=\begin{bmatrix} a_1 & a_3 & 0\\ a_0 & a_2 & 0\\ 0 & a_1 & a_3\end{bmatrix}
 1. **用开环分母排表**——必须用闭环特征方程 \(1+GH=0\) 展开式，否则 \(K\) 会漏。
 2. **忘了先化 \(a_0>0\)**——否则"全负"也会被误读成"不变号"。
 3. **缺项不补 0**——必须把 \(s\) 的每个次幂都占位，否则整张表错位。
-4. **首元为 0 时硬除**——必须换 \(\varepsilon\) 或辅助方程。
+4. **整行全零还拿 \(\varepsilon\) 顶**——单零（整行不全为 0）才用 \(\varepsilon\)；整行全零必须改用辅助方程 \(A(s)\)。
 5. **把"系数全正"当结论**——它只是必要条件，\(s^3+s^2+s+6\) 就是反例。
 
 ## 9. Where this sits among the three methods
@@ -182,7 +239,8 @@ H=\begin{bmatrix} a_1 & a_3 & 0\\ a_0 & a_2 & 0\\ 0 & a_1 & a_3\end{bmatrix}
 - "All coefficients are positive, so the necessary condition is satisfied and the Routh array must be constructed."
 - "The first column of the Routh array has no sign change, therefore there are no roots in the right half-plane and the system is stable."
 - "The first column changes sign twice, so two roots lie in the right half-plane and the system is unstable."
-- "A zero in the first column means a pair of roots symmetric about the origin; the auxiliary equation \(A(s)=0\) gives them directly."
+- "A zero first element in a row that is not entirely zero is replaced by a small positive \(\varepsilon\); let \(\varepsilon\to0^+\) and read the signs of the first column."
+- "An all-zero row means a pair of roots symmetric about the origin. They are the roots of the auxiliary equation \(A(s)=0\), and the row is replaced by the coefficients of \(A'(s)\)."
 
 ## 11. Self-check
 
@@ -197,7 +255,7 @@ Answer: characteristic equation \(s^3+3s^2+2s+K=0\). Coefficients \(1,3,2,K>0\) 
 | \(s^1\) | \(\dfrac{6-K}{3}\) | 0 |
 | \(s^0\) | \(K\) | |
 
-第一列全正要求 \(\dfrac{6-K}{3}>0\) 且 \(K>0\) ⇒ **\(0<K<6\)**。\(K=6\) 时 \(s^1\) 行首元为 0，辅助方程 \(3s^2+6=0\Rightarrow s=\pm j\sqrt2\)，**临界稳定，振荡频率 \(\sqrt2\) rad/s**。
+第一列全正要求 \(\dfrac{6-K}{3}>0\) 且 \(K>0\) ⇒ **\(0<K<6\)**。\(K=6\) 时 \(s^1\) 行首元为 0（三阶的 \(s^1\) 行只有一格，首元为 0 就是整行全零 → 情形 B），辅助方程 \(3s^2+6=0\Rightarrow s=\pm j\sqrt2\)，**临界稳定，振荡频率 \(\sqrt2\) rad/s**。
 
 ## Related
 
