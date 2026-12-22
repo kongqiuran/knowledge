@@ -121,23 +121,23 @@ The three-band rule: **low frequency owns accuracy, mid frequency owns speed and
 G_0(s)=\frac{10}{s(s+1)},\quad K_v=10,\quad \omega_c=3.08,\quad PM=18^\circ
 \]
 
-(第 4 节的课件例取 \(K=12\)，这里取 \(K=10\)。lead 版见 [[超前校正例题：五步设计与校验]]，本节只算 lag 版以便对照。)
+(第 4 节的课件例取 \(K=12\)，这里取 \(K=10\)。lead 版见 [[超前校正例题：五步设计与校验]]，lag 完整五步版见 [[滞后校正例题：五步设计与校验]]，本节只做速算对照。)
 
-1. **Pick the new crossover from the phase curve.** With a \(5^\circ\) reserve: the phase must be \(-130^\circ\) at the new crossover.
+1. **Pick the new crossover from the phase curve.** With a \(6^\circ\) reserve: the phase must be \(-129^\circ\) at the new crossover.
 \[
--90^\circ-\arctan\omega=-130^\circ\ \Rightarrow\ \omega_{c2}=0.839
+-90^\circ-\arctan\omega=-129^\circ\ \Rightarrow\ \omega_{c2}=0.81
 \]
-2. **Buy the gain reduction.** At that frequency \(|G_0|=9.13\), so the lag network must cut \(9.13\) times:
+2. **Buy the gain reduction.** At that frequency \(|G_0|=9.6\), so the lag network must cut \(9.6\) times:
 \[
-\beta=9.13\quad(-19.2\ \text{dB})
+\beta=9.6\quad(-19.6\ \text{dB})\ \Rightarrow\ \text{take }\beta=10
 \]
-3. **Corners.** Zero a decade below: \(\frac{1}{T}=0.0839\Rightarrow T=11.9\); pole at \(\frac{1}{\beta T}=1/108.8\).
+3. **Corners.** Zero a decade below: \(\frac{1}{T}=\frac{\omega_{c2}}{10}=0.081\Rightarrow T=12.3\); pole at \(\frac{1}{\beta T}=0.0081\).
 \[
-G_c(s)=\frac{1+11.9s}{1+108.8s}
+G_c(s)=\frac{1+12.3s}{1+123s}
 \]
-4. **Check.** \(PM=180^\circ-130^\circ-5.1^\circ=45^\circ\) ✓; \(G_c(0)=1\) so \(K_v=10\) untouched ✓.
+4. **Check.** \(PM=180^\circ-128.3^\circ-5.3^\circ=46.4^\circ\) ✓; \(G_c(0)=1\) so \(K_v=10\) untouched ✓.
 
-**What it cost**: \(\omega_c\) falls \(3.08\to0.84\) (×3.7 slower), settling time roughly triples. 中文：lag 保住了精度和余量，花掉的是速度——这就是它和 lead 的根本差别（lead 花噪声、lag 花速度）。
+**What it cost**: \(\omega_c\) falls \(3.08\to0.79\) (×3.9 slower), settling time roughly doubles (\(7.3\to16\) s, dragged by the slow crawl pole at \(-0.087\)). 中文：lag 保住了精度和余量，花掉的是速度——这就是它和 lead 的根本差别（lead 花噪声、lag 花速度）。
 
 ### B. When a single lag stage is not enough — the \(\beta\) order-of-magnitude test
 
@@ -579,6 +579,9 @@ Answer: \(T(s)=\dfrac{9}{s^2+(3+9K_h)s+9}\), so \(\omega_n=3\) and \(\zeta=\dfra
 ## Related
 
 - [[超前校正例题：五步设计与校验]] —— 超前设计的完整例题：\(G_0=\dfrac{10}{s(s+1)}\)，\(PM\ge45^\circ\)，\(G_c=\dfrac{1+s/2.25}{1+s/8.31}\)
+- [[滞后校正例题：五步设计与校验]] —— 滞后设计的完整例题：同一对象 \(G_c=\dfrac{1+12.3s}{1+123s}\)，\(PM=46^\circ\)
+- [[滞后-超前校正例题：两级设计与校验]] —— 滞后-超前的完整例题：\(G_0=\dfrac{100}{s(s+1)(s+5)}\) 不稳定，两级设计 \(PM=49^\circ\)
+- [[PID 校正例题：从指标到三个增益]] —— PID 极点配置完整例题：同一对象，\(M_p\le20\%\)、\(t_s\le2\) s、ramp \(e_{ss}=0\)
 - [[自动控制原理整体框架]] —— 整门课的主线：建模 → 三视角分析 → 校正综合
 - [[频域判稳：三步与五个例子]] —— 校正前先会算 PM、GM 和临界增益
 - [[波特图：五种积木、四种形状、十个例子]] —— 校正的绘图基础与三频段分析
