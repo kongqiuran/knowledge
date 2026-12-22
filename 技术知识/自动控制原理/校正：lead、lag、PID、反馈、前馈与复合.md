@@ -102,6 +102,89 @@ G_c(s)=G_{c1}(s)G_{c2}(s)
 
 ---
 
+## 3.5 Diagnosis first, then pick 先看症状再选药（三个新例子）
+
+The three-band rule: **low frequency owns accuracy, mid frequency owns speed and margin, high frequency owns noise.** Read which band is wrong, then the compensator chooses itself.
+
+- **accuracy short, margin OK** ⇒ lift the low-frequency line (raise \(K\), or lag-type integral action) — but \(\omega_c\) moves right and PM drops.
+- **margin short, accuracy OK** ⇒ add mid-band phase (lead).
+- **margin short *and* gain cannot be lowered** (a big \(K_v\) is required) ⇒ lag: buy margin with bandwidth.
+- **lag would need a huge \(\beta\)** ⇒ lag-lead (two stages).
+- **an inner variable is measurable** (speed, current, acceleration) ⇒ feedback around that block: change the plant instead of the controller.
+- **a disturbance or the reference is measurable** ⇒ feedforward; add feedback on top = compound.
+
+中文：这一节只回答"该选谁"。三个例子都用本卡前面没出现过的对象，避免和第 4–10 节的课件例题重复。
+
+### A. Same plant, but lag instead of lead — margin bought with speed
+
+\[
+G_0(s)=\frac{10}{s(s+1)},\quad K_v=10,\quad \omega_c=3.08,\quad PM=18^\circ
+\]
+
+(第 4 节的课件例取 \(K=12\)，这里取 \(K=10\)。lead 版见 [[超前校正例题：五步设计与校验]]，本节只算 lag 版以便对照。)
+
+1. **Pick the new crossover from the phase curve.** With a \(5^\circ\) reserve: the phase must be \(-130^\circ\) at the new crossover.
+\[
+-90^\circ-\arctan\omega=-130^\circ\ \Rightarrow\ \omega_{c2}=0.839
+\]
+2. **Buy the gain reduction.** At that frequency \(|G_0|=9.13\), so the lag network must cut \(9.13\) times:
+\[
+\beta=9.13\quad(-19.2\ \text{dB})
+\]
+3. **Corners.** Zero a decade below: \(\frac{1}{T}=0.0839\Rightarrow T=11.9\); pole at \(\frac{1}{\beta T}=1/108.8\).
+\[
+G_c(s)=\frac{1+11.9s}{1+108.8s}
+\]
+4. **Check.** \(PM=180^\circ-130^\circ-5.1^\circ=45^\circ\) ✓; \(G_c(0)=1\) so \(K_v=10\) untouched ✓.
+
+**What it cost**: \(\omega_c\) falls \(3.08\to0.84\) (×3.7 slower), settling time roughly triples. 中文：lag 保住了精度和余量，花掉的是速度——这就是它和 lead 的根本差别（lead 花噪声、lag 花速度）。
+
+### B. When a single lag stage is not enough — the \(\beta\) order-of-magnitude test
+
+\[
+G_0(s)=\frac{100}{s(s+1)},\quad K_v=100\ \Rightarrow\ K=100,\quad \omega_c\approx10,\quad PM\approx6^\circ
+\]
+
+- To reach the same \(-130^\circ\) point the crossover must fall to \(0.839\), where \(|G_0|=91.3\).
+- So a single lag stage would need \(\beta=91\) — an order of magnitude past the practical limit (\(\beta\le10\sim20\), otherwise \(T\) is huge and the phase lag of the network itself eats the margin).
+
+\[
+\boxed{\ \beta\approx\lvert G_0(j\omega_{c2})\rvert\ ;\quad \beta>20\ \Rightarrow\ \text{split into two stages}\ }
+\]
+
+**Prescription**: the lag stage cuts 20–30 dB to drag \(\omega_c\) back into the mid band, the lead stage then pays the phase debt — exactly the two-stage method of §6 (Example 5-17). 中文：判据就是一句话——**\(\beta\) 是"要把幅值压低多少倍"，它等于新穿越点上原系统的幅值；超过 20 就拆两段**。
+
+### C. PID in practice — spend the D zero on an ugly pole
+
+\[
+G_0(s)=\frac{K}{s(s+1)(s+2)},\quad K_v=\frac{K}{2}=5\ \Rightarrow\ K=10
+\]
+
+- Then \(\omega_c=1.8\) and \(\angle G_0=-193^\circ\), i.e. \(PM=-13^\circ\): **unstable as it stands**.
+- Raising \(K_P\) only pushes \(\omega_c\) further right, where the phase is even worse — pure P cannot fix it.
+- Use the derivative zero to **cancel the slow pole at \(-1\)**: take \(T_d=1\), \(G_c=1+s\), so
+\[
+G_0G_c=\frac{10(1+s)}{s(s+1)(s+2)}=\frac{10}{s(s+2)}
+\]
+- Then \(\omega_c=2.85\), \(\angle G=-145^\circ\), \(PM=35^\circ\) ✓, and \(M_p\) drops from a diverging response to a normal one.
+
+中文：D 的零点别乱放，最省事的用法就是**拿它抵掉一个讨厌的极点**（这里是 \(-1\)）；抵完开环降一阶，\(\omega_c\) 右移但相位足够。若还要阶跃误差为零，再串 I——但 Routh 会多一条约束（见 §7.3）。
+
+**Diagnosis table 症状对照**
+
+| Symptom | Band to move | First choice |
+| --- | --- | --- |
+| \(e_{ss}\) big, \(PM\) fine | low | raise \(K\); if that breaks PM → lag |
+| \(PM\) small, \(K_v\) fine, speed fine | mid | lead |
+| \(PM\) small, \(K_v\) huge | mid + low | lag (β≤20) or lag-lead |
+| overshoot big but speed OK | mid (damping) | PD / tacho feedback |
+| disturbance visible at the output | — | disturbance feedforward |
+| tracking error must be exactly 0 | — | input feedforward (compound) |
+
+中文：表格只是把上面六条症状压缩成一张速查表；做题时先填"症状"那一列，答案就出来了。
+
+---
+
 ## 4. Series lead design — the 7 steps (Example 5-15)
 
 **Steps（课件原文顺序）**
@@ -215,12 +298,14 @@ G_c(s)=G_{c1}(s)G_{c2}(s)
 | Lag corners | \(\omega_2=\frac{\omega_{c2}}{5}=4\Rightarrow T=0.25\); \(\omega_1=\frac{\omega_2}{\beta}=0.8\Rightarrow\beta T=1.25\) |
 | \(G_{c2}(s)\) | \(\dfrac{0.25s+1}{1.25s+1}\) |
 | \(G_c(s)\) | \(\dfrac{(0.25s+1)(0.1s+1)}{(1.25s+1)(0.022s+1)}\) |
-| Result | \(G_oG_{c1}G_{c2}=\dfrac{100(0.25s+1)}{s(1.25s+1)(0.022s+1)(0.01s+1)}\) |
+| Result | \(G_oG_{c1}G_{c2}\) = the four-factor form below |
 | Check | \(\gamma=180^\circ-90^\circ+\arctan5-\arctan25-\arctan0.44-\arctan0.2=46^\circ>40^\circ\) ✓ |
 
 **Pole-zero cancellation warning**: cancelling a plant pole with a compensator zero simplifies the TF, **but never cancel a RHP plant pole** — the closed loop would be internally unstable.
 
-中文：例 5-17 把超前网络的零点放到对象的极点 10 上（0.1s+1 对消），补偿后开环简化成 \(100(0.25s+1)/[s(1.25s+1)(0.022s+1)(0.01s+1)]\)。只能对消左半平面极点。
+$$G_oG_{c1}G_{c2}=\frac{100(0.25s+1)}{s(1.25s+1)(0.022s+1)(0.01s+1)}$$
+
+中文：例 5-17 把超前网络的零点放到对象的极点 10 上（0.1s+1 对消），补偿后开环简化成下面那四因子形式。只能对消左半平面极点。
 
 ---
 
@@ -432,10 +517,12 @@ Y(s)=\frac{G_2(s)\,[1-F_n(s)G_1(s)]}{1+G_1(s)G_2(s)}\,N(s)
 2. Set the numerator of the error / disturbance-to-output transfer function to zero ⇒ **error fully compensated condition**.
 3. Combine with the dynamic requirement (overdamped / Routh / root locus / damping ratio / PM) to solve the remaining gain \(K\).
 
-**Example 5-18（课件）**：\(G'(s)=\dfrac{10K}{s(0.1s+1)(0.5s+1)}=\dfrac{K^*}{s(s+10)(s+2)}\), \(K^*=200K\), require the closed loop **overdamped** and **\(e_{ss}=0\) for a ramp input** by choosing \(K\) and input feedforward \(G_r(s)\).
+**Example 5-18（课件）**：first \(G'(s)=\dfrac{10K}{s(0.1s+1)(0.5s+1)}\), i.e. \(K^*=200K\) and \(G'(s)=\dfrac{K^*}{s(s+10)(s+2)}\). Require the closed loop **overdamped** and **\(e_{ss}=0\) for a ramp input** by choosing \(K\) and input feedforward \(G_r(s)\).
 
-- Overdamped（根轨迹与实轴分离点）：\(\dfrac{dG'}{ds}=0\Rightarrow 3s^2+24s+20=0\Rightarrow s=-0.95\)（between 0 and −2）; open-loop gain there: \(K=\dfrac{1}{200}\lvert s(s+10)(s+2)\rvert_{s=-0.95}\approx0.045\).
-- Ramp zero error：error transfer function \(E(s)=\dfrac{s(0.1s+1)(0.5s+1)-10KG_r(s)}{s(0.1s+1)(0.5s+1)+10K}R(s)\), with \(R(s)=1/s^2\):
+- Overdamped（根轨迹与实轴分离点）：\(\dfrac{dG'}{ds}=0\) gives \(3s^2+24s+20=0\), so \(s=-0.95\)（between 0 and −2）. Open-loop gain there: \(K=\dfrac{\lvert s(s+10)(s+2)\rvert}{200}\Big|_{s=-0.95}\approx0.045\).
+- Ramp zero error：error transfer function, with \(R(s)=1/s^2\):
+
+$$E(s)=\frac{s(0.1s+1)(0.5s+1)-10KG_r(s)}{s(0.1s+1)(0.5s+1)+10K}\,R(s)$$
   \[
   e_{ss}(\infty)=\lim_{s\to0}sE(s)
   =\lim_{s\to0}\frac{s(0.1s+1)(0.5s+1)-10KG_r(s)}{10K\,s}=0
@@ -453,7 +540,7 @@ Y(s)=\frac{G_2(s)\,[1-F_n(s)G_1(s)]}{1+G_1(s)G_2(s)}\,N(s)
 - "With feedforward \(F_r(s)=1/G_2(s)\) the output reproduces the input with zero error; with disturbance feedforward \(F_n(s)=1/G_1(s)\) the disturbance is completely rejected."
 - "A lead compensator increases the phase margin and bandwidth at the cost of high-frequency noise amplification; a lag compensator improves steady-state accuracy or phase margin at the cost of reduced bandwidth."
 - "Adding an integral term raises the system type by one and eliminates the steady-state error to a step input, but it adds \(-90^\circ\) of phase and reduces the phase margin; the derivative term adds a zero, increases damping and the phase margin, but amplifies high-frequency noise and must be implemented with a filter."
-- "For \(G=\frac{1}{s^2-1}\), proportional control alone cannot stabilize the system because the characteristic polynomial has no \(s\) term; PD control stabilizes it when \(K_D>0\) and \(K_P>1\), and PID control requires \(K_D>0,\ K_P>1,\ K_I>0,\ K_D(K_P-1)>K_I\)."
+- "For \(G=\frac{1}{s^2-1}\), proportional control alone cannot stabilize the system because the characteristic polynomial has no \(s\) term; PD control stabilizes it when \(K_D>0\) and \(K_P>1\), and PID control requires \(K_D>0\), \(K_P>1\), \(K_I>0\) and \(K_D(K_P-1)>K_I\)."
 - "Speed feedback \(K_h s\) around \(G_2(s)=\frac{4}{s(s+2)}\) gives \(T(s)=\frac{4}{s^2+(2+4K_h)s+4}\), so the damping ratio becomes \(\zeta=0.5+K_h\) while \(\omega_n=2\) is unchanged."
 - "With input feedforward \(F_r(s)=\frac{1}{G_2(s)}\) and \(H=1\), the numerator of \(Y/R\) becomes \(1+G_1G_2\), so \(Y(s)=R(s)\) and the error is identically zero; with disturbance feedforward \(F_n(s)=\frac{1}{G_1(s)}\), the numerator of \(Y/N\) becomes zero, so the output is completely unaffected by the disturbance."
 
@@ -483,7 +570,7 @@ Hint: \(\omega_{c1}=3.46\), \(\gamma_0=16.1^\circ\), take \(\varphi_m=45^\circ-1
 
 **Q2（PID）**：\(G(s)=\dfrac{1}{s^2-1}\). Write the PID characteristic equation and the Routh stability conditions, then tell which term makes the step error zero.
 
-Answer: \(s^3+K_Ds^2+(K_P-1)s+K_I=0\); \(K_D>0,\ K_P>1,\ K_I>0,\ K_D(K_P-1)>K_I\); the integral term (I) makes \(T(0)=1\) and rejects constant disturbance.
+Answer: \(s^3+K_Ds^2+(K_P-1)s+K_I=0\); \(K_D>0\), \(K_P>1\), \(K_I>0\), and \(K_D(K_P-1)>K_I\); the integral term (I) makes \(T(0)=1\) and rejects constant disturbance.
 
 **Q3（feedback / feedforward）**：\(G_2(s)=\dfrac{9}{s(s+3)}\), inner speed feedback \(K_hs\), outer unity feedback. Find \(K_h\) for \(\zeta=1\).
 
