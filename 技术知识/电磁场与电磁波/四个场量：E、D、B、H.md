@@ -144,5 +144,6 @@ So the sentence "in free space, replace \(\mathbf{D}\to\varepsilon_0\mathbf{E}\)
 
 ## Related
 
+- [[真空的常数：ε0、μ0、c 与 η0]] —— 真空中 \(\mathbf{D}=\varepsilon_0\mathbf{E}\)、\(\mathbf{B}=\mu_0\mathbf{H}\) 里的两个常数是什么、怎么互相推出 \(c\) 和 \(\eta_0\)
 - [[麦克斯韦方程组：四个方程、两对关系]] —— 这四个场量组成的四个方程、散度/旋度与源量 \(\rho,\mathbf{J}\) 的关系
 - [[电磁场与电磁波大纲]] —— 各章中四个场量分别在第几章登场（E 在 CH3，D 在 CH3，B 在 CH6，H 在 CH6）以及用到的公式
