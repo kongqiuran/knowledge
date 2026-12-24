@@ -128,3 +128,4 @@ knowledge/
 - 2026-12-24：修复站点 MathJax 排版竞态：build.py 里 openDoc 原先只判断 window.MathJax.typesetPromise，慢设备/直接打开文档链接时 MathJax 尚未启动就跳过排版，页面一直显示原始 TeX（乱码）。改为 typesetArticle()：等 MathJax.startup.promise 完成后再 typesetPromise，并在 window load 时补排一次。同时把模拟卷答案从文末折叠区改为紧跟每题下方（blockquote 的 Answer）。
 
 - 2026-12-25：新增「作业题解：静电场、恒定电流与静磁场」卡片（12 题：P.3-11、P.3-12、P.3-22、P.3-25、P.3-33、中5-2、P.5-10、P.5-13、P.6-5、P.6-15、课堂同轴 TEM 波、课堂双线-矩形回路互感；中文题意+英文步骤+Answer+易错点+速查表）；已在大纲卡与模拟卷卡 Related 挂回链。
+- 2026-12-25：修复作业题解卡乱码：卡片里用了 \boldsymbol\rho，而站点内嵌的 MathJax 是 tex-svg 基础包、不含 boldsymbol 扩展，加载扩展失败导致整页公式不渲染（退回原始 TeX）。已改用 \mathbf r 并在 Edge headless 验证 292 处公式全部渲染、0 raw TeX。以后公式只用基础宏（\mathbf, \frac, \begin{cases}, \boxed 等），不要用 \boldsymbol。
