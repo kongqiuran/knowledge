@@ -126,3 +126,5 @@ knowledge/
 - 2026-12-24：新增「期末高频考点模拟卷：以考代练」卡片（Part I 概念12 + Part II 简答推导6 + Part III 计算16：CH2 矢量、CH3 高斯/线电荷/圆环/边界/复合电容、CH4 镜像法平面与球、CH5 R–C、CH6 同轴电缆 B/L/W、CH7 位移电流/行波、CH8 良导体/正入射/匹配层/斜入射/极化；答案用 <details> 折叠；已在大纲卡 Related 挂回链）。
 - 2026-12-24：把「期末高频考点模拟卷：以考代练」精简重写为 12 题（Part A 概念 4 + Part B 计算 8：CH2 矢量、CH3 线电荷+边界折射、CH4 平面镜像、CH5 同轴 R/C、CH6 同轴 B、CH7 位移电流、CH8 正入射+匹配层），公式量从 314 处减到约 110 处（原版公式太多，移动端 MathJax 排版慢/易显示占位符乱码），并新增「未覆盖但可能考」清单。
 - 2026-12-24：修复站点 MathJax 排版竞态：build.py 里 openDoc 原先只判断 window.MathJax.typesetPromise，慢设备/直接打开文档链接时 MathJax 尚未启动就跳过排版，页面一直显示原始 TeX（乱码）。改为 typesetArticle()：等 MathJax.startup.promise 完成后再 typesetPromise，并在 window load 时补排一次。同时把模拟卷答案从文末折叠区改为紧跟每题下方（blockquote 的 Answer）。
+
+- 2026-12-25：新增「作业题解：静电场、恒定电流与静磁场」卡片（12 题：P.3-11、P.3-12、P.3-22、P.3-25、P.3-33、中5-2、P.5-10、P.5-13、P.6-5、P.6-15、课堂同轴 TEM 波、课堂双线-矩形回路互感；中文题意+英文步骤+Answer+易错点+速查表）；已在大纲卡与模拟卷卡 Related 挂回链。
