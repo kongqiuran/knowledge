@@ -460,6 +460,21 @@ function restoreMath(el, maths) {
   });
 }
 
+// 等 MathJax 启动完成再排版：慢设备/直接打开文档链接时 startup 可能尚未就绪，
+// 若只判断 window.MathJax.typesetPromise 会跳过排版，页面上就一直显示原始 TeX（乱码）
+function typesetArticle(el) {
+  const mj = window.MathJax;
+  if (!mj) return;
+  const run = () => {
+    if (mj.typesetPromise) return mj.typesetPromise([el]).catch(e => console.warn(e));
+  };
+  if (mj.startup && mj.startup.promise) {
+    mj.startup.promise.then(run).catch(e => console.warn(e));
+  } else {
+    run();
+  }
+}
+
 function openDoc(path) {
   const doc = byPath[path];
   if (!doc) { showWelcome(); return; }
@@ -488,9 +503,7 @@ function openDoc(path) {
     wrap.appendChild(t);
   });
   restoreMath(articleEl, stashed.maths);
-  if (window.MathJax && window.MathJax.typesetPromise) {
-    window.MathJax.typesetPromise([articleEl]).catch(e => console.warn(e));
-  }
+  typesetArticle(articleEl);
   document.title = doc.name.replace(/\.(md|markdown|txt)$/i, '') + ' · 知识库';
   document.querySelectorAll('.doc-item').forEach(el => {
     el.classList.toggle('active', el.dataset.path === path);
@@ -513,6 +526,10 @@ searchEl.addEventListener('input', () => {
 renderTree(TREE, treeEl, '');
 window.addEventListener('hashchange', route);
 route();
+window.addEventListener('load', () => {
+  const raw = decodeURIComponent((location.hash || '').replace(/^#\//, ''));
+  if (raw && byPath[raw]) typesetArticle(articleEl);
+});
 </script>
 </body>
 </html>
