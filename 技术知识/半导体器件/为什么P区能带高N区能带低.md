@@ -112,6 +112,7 @@ Keywords: **holes move to lower hole energy**, **hole diffusion is balanced by d
 
 ## Related notes
 
+- [[能带坡与浓度差：漂移和扩散为何抵消]] —— 电子与空穴的漂移、扩散方向及动态平衡
 - [[内建电势Vbi]] —— What Vbi is and where it comes from
 - [[能带图：平衡与非平衡]]
 - [[非平衡状态下的能带]]
